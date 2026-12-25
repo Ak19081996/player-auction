@@ -1,0 +1,94 @@
+@if (view() === 'PHOTO' && player(); as p) {
+  <main class="ground reveal">
+    <div class="big-photo">
+      <img [src]="photo(p.photo)" [alt]="p.name" />
+      @if (!p.photo) {
+        <app-file-button (picked)="setPhoto($event)">Add photo</app-file-button>
+      }
+    </div>
+    <div class="intro">
+      <span class="number" [attr.aria-label]="'Player number ' + playerNo()">{{ playerNo() }}</span>
+      <div><h1>{{ p.name }}</h1><p>{{ p.role }}</p></div>
+      <button type="button" class="btn main huge-btn" [disabled]="busy()" (click)="openBidding()">Start auction</button>
+    </div>
+  </main>
+} @else {
+  <main class="floor">
+    <section class="ground stage">
+      @if (view() === 'WHEEL') {
+        <h1>{{ heading() }}</h1>
+        <div class="wheel-area">
+          @if (numbers().length) {
+            <app-wheel [numbers]="numbers()" [turn]="turn()" [turning]="!!spinning()" [selected]="spinning()?.landed ? spinning()!.no : null" />
+          }
+          <div class="under-wheel">
+            @if (!spinning()) {
+              <button type="button" class="btn main big" [disabled]="busy()" (click)="spin()">Spin the wheel</button>
+            } @else if (!spinning()!.landed) {
+              <span class="spinning-text">Spinning…</span>
+            }
+          </div>
+        </div>
+      } @else if (player(); as p) {
+        <article class="player-card">
+          <div class="photo">
+            <img [src]="photo(p.photo)" [alt]="p.name" />
+            @if (!p.photo) {
+              <app-file-button (picked)="setPhoto($event)">Add photo</app-file-button>
+            }
+          </div>
+          <div class="facts">
+            <div class="spread top-line"><div><h1>{{ p.name }}</h1><p class="muted">{{ p.role }}</p></div><span class="number small-number" [attr.aria-label]="'Player number ' + playerNo()">{{ playerNo() }}</span></div>
+            <dl>@for (s of specs(); track s[0]) {<div><dt>{{ s[0] }}</dt><dd>{{ s[1] }}</dd></div>}</dl>
+          </div>
+        </article>
+        @if (view() === 'CARD') {
+          <div class="sheet">
+            <div class="row end">
+              <label class="field grow">Final bid amount<input class="bid" currency [appNumber]="bid().price" (appNumberChange)="setBid({ price: $event })" /></label>
+              <div class="row tight">@for (s of steps; track s) {<button type="button" class="btn tall" (click)="setBid({ price: bid().price + s })">+{{ s.toLocaleString('en-IN') }}</button>}</div>
+            </div>
+            <div class="stack tight">
+              <span class="label" id="won-by">Won by</span>
+              <div role="group" aria-labelledby="won-by" class="bidders">
+                @for (b of bidders(); track b.team.id) {
+                  <button type="button" [disabled]="b.off" [attr.aria-pressed]="b.team.id === bid().team" (click)="setBid({ team: b.team.id === bid().team ? null : b.team.id })">
+                    <app-badge [team]="b.team" /><span><span class="name">{{ b.team.name }}</span><span class="muted small light">{{ b.note }}</span></span>
+                  </button>
+                }
+              </div>
+            </div>
+            <div class="row">
+              <button type="button" class="btn go big" [disabled]="busy() || !winner() || !!problem()" (click)="finish(true)">{{ winner() && !problem() ? 'Sold to ' + winner()!.name : 'Sold' }}</button>
+              <button type="button" class="btn big" [disabled]="busy()" (click)="finish(false)">Mark unsold</button>
+              @if (problem()) {
+                <p role="alert" class="alert">{{ problem() }}</p>
+              }
+            </div>
+          </div>
+        } @else {
+          <div class="sheet sold" role="status">
+            <div class="row">
+              <app-badge class="large" [team]="buyer()" />
+              <div class="grow"><div class="muted">{{ buyer() ? 'Sold to' : 'No bid' }}</div><div class="to">{{ buyer()?.name ?? 'Unsold' }}</div></div>
+              @if (buyer()) {
+                <strong class="price">{{ money(last()!.price) }}</strong>
+              }
+            </div>
+            <div class="foot"><button type="button" class="btn go big" (click)="next()">{{ waiting().length ? 'Next player' : 'View final squads' }}</button></div>
+          </div>
+        }
+      }
+    </section>
+    <aside aria-label="Teams">
+      <div class="spread"><h2>Teams</h2><span class="muted">{{ tallyText() }}</span></div>
+      @for (t of l().teams; track t.id) {
+        <app-team-card [league]="l()" [team]="t" [marked]="view() === 'SOLD' ? l().picked : null" />
+      }
+      <div class="row foot-row">
+        <button type="button" class="btn" [disabled]="busy() || !last()" (click)="undo()">Undo last result</button>
+        <button type="button" class="btn" (click)="store.go('squads')">End auction</button>
+      </div>
+    </aside>
+  </main>
+}

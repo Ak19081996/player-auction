@@ -1,0 +1,13 @@
+# Render reads this file to create the web service. The database is on Neon.
+services:
+  - type: web
+    name: player-auction
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL      # the direct (not pooled) connection string from Neon
+        sync: false
+      - key: ALLOW_SIGNUP      # set to false once the accounts you need exist
+        value: "true"

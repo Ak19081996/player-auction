@@ -1,0 +1,40 @@
+<main>
+  <div class="wrap columns">
+    <section class="card panel">
+      <h1>Auction setup</h1>
+      <div class="stack tight">
+        <label class="label" for="total">Total number of players</label>
+        <div class="counter">
+          <button type="button" aria-label="One player fewer" (click)="step(-1)">−</button>
+          <input id="total" [appNumber]="total()" (appNumberChange)="set({ totalPlayers: $event })" (change)="save()" />
+          <button type="button" aria-label="One player more" (click)="step(1)">+</button>
+        </div>
+        <p class="muted">{{ note() }}</p>
+      </div>
+      <label class="field">Purse for each team<input currency [appNumber]="l().purse" (appNumberChange)="set({ purse: $event })" (change)="save()" /></label>
+      <label class="field">Most players in a team<input [appNumber]="l().squadSize" (appNumberChange)="set({ squadSize: $event })" (change)="save()" /></label>
+      @if (problem()) {
+        <p role="alert" class="alert">{{ problem() }}</p>
+      }
+      <div class="row">
+        <button type="button" class="btn go big" [disabled]="!ready()" (click)="start()">{{ startLabel() }}</button>
+        @if (short() > 0 || !l().players.length) {
+          <a class="btn big" routerLink="../players">Register more players</a>
+        }
+      </div>
+    </section>
+    <section class="card wide">
+      <div class="card-head"><h2>{{ l().teams.length ? plural(l().teams.length, 'team') : 'Teams' }}</h2><button type="button" class="btn" [disabled]="started()" (click)="addTeam()">Add team</button></div>
+      @for (t of l().teams; track t.id) {
+        <div class="team-row">
+          <app-badge [team]="t" />
+          <input #name class="grow" maxlength="60" aria-label="Team name" [value]="t.name" (change)="change(t, { name: name.value }, name)" />
+          <input #color type="color" [attr.aria-label]="'Colour for ' + t.name" [value]="t.color" (change)="change(t, { color: color.value }, color)" />
+          <button type="button" class="icon" [disabled]="started()" [attr.aria-label]="'Remove ' + t.name" (click)="removeTeam(t)"><app-icon name="remove" /></button>
+        </div>
+      } @empty {
+        <p class="line muted empty-line">No teams yet. Add at least two to run the auction.</p>
+      }
+    </section>
+  </div>
+</main>

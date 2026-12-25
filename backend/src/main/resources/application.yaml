@@ -1,0 +1,29 @@
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: native   # Render ends HTTPS in front of the app
+  shutdown: graceful
+  tomcat:
+    threads:
+      max: 30
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+        max-age: 30d
+spring:
+  application:
+    name: player-auction
+  main:
+    banner-mode: "off"
+  jackson:
+    deserialization:
+      accept-float-as-int: false
+  session:
+    timeout: 30d
+    jdbc:
+      initialize-schema: never       # Flyway creates the tables
+      cleanup-cron: "0 0 22 * * *"   # daily, so the database can sleep in between
+app:
+  database-url: ${DATABASE_URL:postgresql://postgres@localhost:5432/player_auction}
+  allow-signup: ${ALLOW_SIGNUP:true}

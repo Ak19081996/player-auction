@@ -1,0 +1,53 @@
+<main>
+  <div class="wrap columns">
+    <form id="player-form" class="card panel tight" (ngSubmit)="save()">
+      <h1 class="h2">{{ editing() ? 'Edit player' : 'Register a player' }}</h1>
+      <div class="row nowrap-row">
+        <img class="portrait" [src]="photo(form().photo)" alt="Player photo" />
+        <app-file-button [disabled]="busy()" (picked)="setPhoto($event)">{{ form().photo ? 'Change photo' : 'Upload photo' }}</app-file-button>
+      </div>
+      <label class="field">Full name<input id="player-name" name="name" maxlength="80" autocomplete="off" [ngModel]="form().name" (ngModelChange)="set({ name: $event })" /></label>
+      <div class="fields small-fields">
+        <label class="field">Role<select name="role" [ngModel]="form().role" (ngModelChange)="set({ role: $event })">@for (o of roles; track o) {<option [value]="o">{{ o }}</option>}</select></label>
+        <label class="field">Age<input [appNumber]="form().age" (appNumberChange)="set({ age: $event || null })" maxlength="2" /></label>
+      </div>
+      <label class="field">Batting<select name="batting" [ngModel]="form().batting" (ngModelChange)="set({ batting: $event })">@for (o of batting; track o) {<option [value]="o">{{ o }}</option>}</select></label>
+      <label class="field">Bowling<select name="bowling" [ngModel]="form().bowling" (ngModelChange)="set({ bowling: $event })">@for (o of bowling; track o) {<option [value]="o">{{ o }}</option>}</select></label>
+      <label class="field">Base price<input currency [appNumber]="form().basePrice" (appNumberChange)="set({ basePrice: $event })" /></label>
+      @if (error()) {
+        <p role="alert" class="alert">{{ error() }}</p>
+      }
+      <div class="row">
+        <button class="btn go" [disabled]="busy()">{{ editing() ? 'Save changes' : 'Add player' }}</button>
+        @if (editing()) {
+          <button type="button" class="btn" (click)="clear()">Cancel</button>
+        }
+      </div>
+    </form>
+    <section class="card wide">
+      <div class="card-head"><h2>{{ plural(l().players.length, 'player') }} registered</h2><button type="button" class="btn go" (click)="finish()">Finish registration</button></div>
+      @if (l().players.length) {
+        <div class="scroll">
+          <table style="min-width: 740px">
+            <thead><tr><th style="width: 7%">No.</th><th style="width: 31%">Player</th><th>Batting</th><th>Bowling</th><th>Age</th><th class="right">Base price</th><th style="width: 116px"><span class="hidden">Change</span></th></tr></thead>
+            <tbody>
+              @for (p of l().players; track p.id; let i = $index) {
+                <tr>
+                  <td class="no">{{ i + 1 }}</td>
+                  <th scope="row"><div class="person"><img [src]="photo(p.photo)" alt="" loading="lazy" /><div>{{ p.name }}<div class="muted small light">{{ p.role }}</div></div></div></th>
+                  <td>{{ p.batting }}</td><td>{{ p.bowling }}</td><td>{{ p.age }}</td><td class="right"><b>{{ money(p.basePrice) }}</b></td>
+                  <td class="tools">
+                    <button type="button" class="icon" [attr.aria-label]="'Edit ' + p.name" (click)="edit(p)"><app-icon name="edit" /></button>
+                    <button type="button" class="icon" [disabled]="started()" [attr.aria-label]="'Remove ' + p.name" (click)="remove(p)"><app-icon name="remove" /></button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="line muted empty-line">No players yet. Add the first one with the form.</p>
+      }
+    </section>
+  </div>
+</main>
