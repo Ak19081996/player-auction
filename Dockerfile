@@ -9,11 +9,12 @@ RUN npm run build
 # 2. Build the Spring Boot app, with the Angular app inside it
 FROM maven:3.9-eclipse-temurin-21 AS api
 WORKDIR /api
-COPY backend/pom.xml ./
-RUN mvn -q -B dependency:go-offline
+COPY backend/pom.xml backend/maven-settings.xml ./
+# Google's copy of Maven Central first, then Maven Central itself.
+RUN mvn -q -B -s maven-settings.xml dependency:go-offline || mvn -q -B dependency:go-offline
 COPY backend/src ./src
 COPY --from=web /web/dist/frontend/browser ./src/main/resources/static
-RUN mvn -q -B package -DskipTests \
+RUN (mvn -q -B -s maven-settings.xml package -DskipTests || mvn -q -B package -DskipTests) \
  && java -Djarmode=tools -jar target/player-auction.jar extract --destination /app
 
 # 3. Run it
